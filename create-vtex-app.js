@@ -251,11 +251,8 @@ async function main() {
       },
     })
 
-    const componentName = await prompter.prompt('Main component name', {
-      preset: args.component,
-      defaultValue: toPascalCase(appName),
-      validate: (v) => (v ? null : 'Component name is required'),
-    })
+    // Derived automatically from the app name; not prompted.
+    const componentName = toPascalCase(appName)
 
     const title = await prompter.prompt('Title', {
       preset: args.title,

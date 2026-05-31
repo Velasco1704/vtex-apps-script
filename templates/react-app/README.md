@@ -24,7 +24,8 @@ Test layout:
 
 ```
 react/__tests__/
-├── {{COMPONENT_NAME}}.test.tsx   # component test
+├── {{COMPONENT_NAME}}.test.tsx   # entry component (the one in interfaces.json)
+├── HelloWorld.test.tsx           # child component test
 ├── useGreeting.test.tsx          # hook test
 └── format.test.ts                # util test
 ```

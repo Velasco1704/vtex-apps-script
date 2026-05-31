@@ -1,40 +1,30 @@
 import React from 'react'
 import { render } from '@vtex/test-tools/react'
 
-import HelloWorld from '../components/HelloWorld'
-import * as useGreetingHook from '../hooks/useGreeting'
+import {{COMPONENT_NAME}} from '../{{COMPONENT_NAME}}'
 
-jest.mock('../hooks/useGreeting')
-
-describe('HelloWorld Component', () => {
-  beforeEach(() => {
-    jest.clearAllMocks()
-    ;(useGreetingHook.useGreeting as jest.Mock).mockReturnValue(
-      'Hello, Daniel!'
-    )
-  })
-
+describe('{{COMPONENT_NAME}}', () => {
   it('should render without crashing', () => {
-    const { container } = render(<HelloWorld name="Daniel" />)
+    const { container } = render(<{{COMPONENT_NAME}} />)
 
     expect(container).toBeInTheDocument()
   })
 
-  it('should display the greeting message', () => {
-    const { getByText } = render(<HelloWorld name="Daniel" />)
+  it('should render inside its container handle', () => {
+    const { container } = render(<{{COMPONENT_NAME}} />)
+
+    expect(container.querySelector('.container')).toBeInTheDocument()
+  })
+
+  it('should greet using the provided greeting prop', () => {
+    const { getByText } = render(<{{COMPONENT_NAME}} greeting="Daniel" />)
 
     expect(getByText('Hello, Daniel!')).toBeInTheDocument()
   })
 
-  it('should render the text inside its css handle', () => {
-    const { container } = render(<HelloWorld name="Daniel" />)
+  it('should default the greeting to World', () => {
+    const { getByText } = render(<{{COMPONENT_NAME}} />)
 
-    expect(container.querySelector('.helloWorldText')).toBeInTheDocument()
-  })
-
-  it('should call useGreeting with the given name', () => {
-    render(<HelloWorld name="Daniel" />)
-
-    expect(useGreetingHook.useGreeting).toHaveBeenCalledWith('Daniel')
+    expect(getByText('Hello, World!')).toBeInTheDocument()
   })
 })
