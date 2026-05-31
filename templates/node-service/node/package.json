@@ -1,0 +1,23 @@
+{
+  "name": "{{APP_NAME}}",
+  "version": "0.0.0",
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "test": "vtex-test-tools test"
+  },
+  "dependencies": {
+    "co-body": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/co-body": "^0.0.3",
+    "@types/jest": "^24.0.18",
+    "@types/node": "^20.0.0",
+    "@vtex/api": "^7.0.0",
+    "@vtex/test-tools": "^1.0.0",
+    "@vtex/tsconfig": "^0.5.6",
+    "typescript": "5.5.3"
+  },
+  "resolutions": {
+    "@types/testing-library__dom": "6.12.1"
+  }
+}

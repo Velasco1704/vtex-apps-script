@@ -54,7 +54,8 @@ npx github:Velasco1704/vtex-apps-script \
 
 ```
 templates/
-└── react-app/    VTEX React app (react builder) with unit-test setup baked in
+├── react-app/      VTEX React app (react builder) with unit-test setup baked in
+└── node-service/   VTEX node service (REST + GraphQL) with unit-test setup baked in
 ```
 
 ### react-app
@@ -65,6 +66,21 @@ unit-testing setup based on [`@vtex/test-tools`](https://github.com/vtex/test-to
 - `react/jest.config.js` + `react/jest.setup.js` (suppresses noisy React warnings)
 - `react/__mocks__/` mocks for VTEX apps (`vtex.css-handles`, `vtex.render-runtime`)
 - Example tests for a component, a hook and a util in `react/__tests__/`
+
+### node-service
+
+Minimal VTEX node service exposing **both REST and GraphQL**, with the testing
+setup baked in:
+
+- `node/index.ts` wires clients, GraphQL resolvers and REST routes in one `Service`
+- `graphql/schema.graphql` — a `status` query and an `echo` mutation
+- REST route `GET /_v/app/status/:code` (`node/service.json` + `node/middlewares/`)
+- `node/clients/` — outbound REST client (`ExternalClient`)
+- `node/__mocks__/context.mock.ts` — fake `Context` with `jest.fn()` clients
+- Example tests for resolvers, middlewares and a util in `node/__tests__/`
+
+The generator installs dependencies in whichever builder folders exist
+(`react/` and/or `node/`).
 
 Placeholders replaced by the generator (in file contents **and** file names):
 

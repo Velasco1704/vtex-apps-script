@@ -334,7 +334,14 @@ async function main() {
 
     console.log(`\n${c('green', '✔ Done!')} Created ${c('bold', appName)} at ${c('cyan', destPath)}`)
 
-    // Optionally install dependencies (root + react builder).
+    // Builder folders with their own package.json (e.g. react/, node/).
+    const builders = ['node', 'react'].filter((builder) =>
+      fs.existsSync(path.join(destPath, builder, 'package.json'))
+    )
+
+    const buildersLabel = builders.length ? ` + ${builders.join(', ')}` : ''
+
+    // Optionally install dependencies (root + each builder).
     const installPreset =
       args.install === true
         ? true
@@ -345,14 +352,16 @@ async function main() {
         : undefined
 
     const wantsInstall = await prompter.confirm(
-      'Install dependencies now (root + react)?',
+      `Install dependencies now (root${buildersLabel})?`,
       { defaultYes: true, preset: installPreset }
     )
 
     if (wantsInstall) {
       const pm = detectPackageManager()
       installDeps(pm, destPath, 'root')
-      installDeps(pm, path.join(destPath, 'react'), 'react')
+      for (const builder of builders) {
+        installDeps(pm, path.join(destPath, builder), builder)
+      }
       console.log(`\n${c('green', '✔ Dependencies installed.')}`)
     }
 
@@ -360,9 +369,14 @@ async function main() {
     console.log(c('dim', `  cd ${targetDir}`))
     if (!wantsInstall) {
       console.log(c('dim', '  yarn install            # root'))
-      console.log(c('dim', '  cd react && yarn install'))
+      for (const builder of builders) {
+        console.log(c('dim', `  cd ${builder} && yarn install`))
+      }
     }
-    console.log(c('dim', '  cd react && yarn test   # run the unit tests'))
+    const testBuilder = builders[0] || 'react'
+    console.log(
+      c('dim', `  cd ${testBuilder} && yarn test   # run the unit tests`)
+    )
     console.log(c('dim', '  vtex link               # link the app to your workspace'))
     console.log('')
   } finally {

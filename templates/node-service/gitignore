@@ -1,0 +1,29 @@
+### OSX ###
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+
+### Windows ###
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+### Editors ###
+.idea
+*.sublime-workspace
+
+# App specific
+node_modules/
+docs/_book/
+coverage/
+.tmp
+npm-debug.log
+.build/
+lib
+dist
+build
+yarn-error.log
+*.orig

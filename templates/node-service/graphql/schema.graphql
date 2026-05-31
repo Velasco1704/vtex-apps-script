@@ -1,0 +1,19 @@
+type StatusResponse {
+  code: Int!
+  description: String!
+}
+
+type EchoResponse {
+  message: String!
+}
+
+type Query {
+  # Resolved by node/resolvers/queries/status.ts (calls a REST client).
+  status(code: Int!): StatusResponse!
+    @cacheControl(scope: PUBLIC, maxAge: SHORT)
+}
+
+type Mutation {
+  # Resolved by node/resolvers/mutations/echo.ts (uses a pure util).
+  echo(message: String!): EchoResponse!
+}

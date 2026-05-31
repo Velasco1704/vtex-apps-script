@@ -1,0 +1,24 @@
+{
+  "vendor": "{{VENDOR}}",
+  "name": "{{APP_NAME}}",
+  "version": "0.0.0",
+  "title": "{{APP_TITLE}}",
+  "description": "{{APP_DESCRIPTION}}",
+  "builders": {
+    "node": "7.x",
+    "graphql": "2.x",
+    "docs": "0.x"
+  },
+  "dependencies": {},
+  "credentialType": "absolute",
+  "policies": [
+    {
+      "name": "outbound-access",
+      "attrs": {
+        "host": "httpstat.us",
+        "path": "*"
+      }
+    }
+  ],
+  "$schema": "https://raw.githubusercontent.com/vtex/node-vtex-api/master/gen/manifest.schema"
+}
