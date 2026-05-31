@@ -1,0 +1,7 @@
+{
+  "{{APP_NAME}}": {
+    "component": "{{COMPONENT_NAME}}",
+    "composition": "children",
+    "render": "client"
+  }
+}

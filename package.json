@@ -1,0 +1,20 @@
+{
+  "name": "create-vtex-app",
+  "version": "1.0.0",
+  "description": "Interactive generator for VTEX apps from local templates.",
+  "bin": {
+    "create-vtex-app": "create-vtex-app.js"
+  },
+  "files": [
+    "create-vtex-app.js",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=14"
+  },
+  "scripts": {
+    "start": "node create-vtex-app.js"
+  },
+  "license": "MIT",
+  "private": false
+}
