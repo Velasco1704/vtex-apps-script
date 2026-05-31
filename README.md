@@ -41,10 +41,14 @@ npx github:Velasco1704/vtex-apps-script \
   --name my-app \
   --title "My App" \
   --description "My VTEX app" \
-  --dir ./my-app
+  --dir ./my-app \
+  --install
 ```
 
-Add `--yes` to accept all defaults.
+- `--yes` accepts all defaults (and skips installing dependencies).
+- `--install` / `--no-install` answers the "install dependencies?" prompt
+  up front. When installing, deps are installed in **both** the project root
+  and the `react/` builder.
 
 ## Templates
 

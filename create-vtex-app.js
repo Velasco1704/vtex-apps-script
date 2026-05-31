@@ -19,6 +19,7 @@
 const fs = require('fs')
 const path = require('path')
 const readline = require('readline')
+const { execSync } = require('child_process')
 
 const TEMPLATES_DIR = path.join(__dirname, 'templates')
 
@@ -134,6 +135,28 @@ function createPrompter({ autoAccept = false } = {}) {
         return value
       }
     },
+    async confirm(label, { defaultYes = true, preset } = {}) {
+      if (preset !== undefined) {
+        return Boolean(preset)
+      }
+
+      if (autoAccept) {
+        return defaultYes
+      }
+
+      const hint = defaultYes ? '(Y/n)' : '(y/N)'
+      const answer = (
+        await ask(`${c('cyan', '?')} ${label} ${c('dim', hint)}: `)
+      )
+        .trim()
+        .toLowerCase()
+
+      if (!answer) {
+        return defaultYes
+      }
+
+      return answer === 'y' || answer === 'yes'
+    },
     close() {
       rl.close()
     },
@@ -184,6 +207,22 @@ function copyTemplate(srcDir, destDir, tokens) {
       fs.writeFileSync(destPath, applyTokens(raw, tokens))
     }
   }
+}
+
+// --- dependency install ----------------------------------------------------
+
+function detectPackageManager() {
+  try {
+    execSync('yarn --version', { stdio: 'ignore' })
+    return 'yarn'
+  } catch (_) {
+    return 'npm'
+  }
+}
+
+function installDeps(pm, cwd, label) {
+  console.log(`\n${c('dim', `Installing ${label} dependencies (${pm})...`)}`)
+  execSync(`${pm} install`, { cwd, stdio: 'inherit' })
 }
 
 // --- main ------------------------------------------------------------------
@@ -239,17 +278,20 @@ async function main() {
       validate: (v) => (v ? null : 'Vendor is required'),
     })
 
-    const appName = await prompter.prompt('App name (kebab-case)', {
-      preset: args.name,
-      defaultValue: args.yes ? 'my-vtex-app' : undefined,
-      validate: (v) => {
-        if (!v) return 'App name is required'
-        if (!isValidAppName(v)) {
-          return 'Use lowercase letters, numbers and dashes (must start with a letter)'
-        }
-        return null
-      },
-    })
+    const appName = await prompter.prompt(
+      'App name (kebab-case - example: app-name)',
+      {
+        preset: args.name,
+        defaultValue: args.yes ? 'my-vtex-app' : undefined,
+        validate: (v) => {
+          if (!v) return 'App name is required'
+          if (!isValidAppName(v)) {
+            return 'Use lowercase letters, numbers and dashes (must start with a letter)'
+          }
+          return null
+        },
+      }
+    )
 
     // Derived automatically from the app name; not prompted.
     const componentName = toPascalCase(appName)
@@ -290,12 +332,38 @@ async function main() {
     console.log(`\n${c('dim', 'Creating project...')}`)
     copyTemplate(path.join(TEMPLATES_DIR, template), destPath, tokens)
 
-    console.log(`\n${c('green', '✔ Done!')} Created ${c('bold', appName)} at ${c('cyan', destPath)}\n`)
-    console.log('Next steps:')
+    console.log(`\n${c('green', '✔ Done!')} Created ${c('bold', appName)} at ${c('cyan', destPath)}`)
+
+    // Optionally install dependencies (root + react builder).
+    const installPreset =
+      args.install === true
+        ? true
+        : args['no-install'] === true
+        ? false
+        : args.yes
+        ? false
+        : undefined
+
+    const wantsInstall = await prompter.confirm(
+      'Install dependencies now (root + react)?',
+      { defaultYes: true, preset: installPreset }
+    )
+
+    if (wantsInstall) {
+      const pm = detectPackageManager()
+      installDeps(pm, destPath, 'root')
+      installDeps(pm, path.join(destPath, 'react'), 'react')
+      console.log(`\n${c('green', '✔ Dependencies installed.')}`)
+    }
+
+    console.log('\nNext steps:')
     console.log(c('dim', `  cd ${targetDir}`))
-    console.log(c('dim', '  cd react && yarn install'))
-    console.log(c('dim', '  yarn test            # run the unit tests'))
-    console.log(c('dim', '  cd .. && vtex link   # link the app to your workspace'))
+    if (!wantsInstall) {
+      console.log(c('dim', '  yarn install            # root'))
+      console.log(c('dim', '  cd react && yarn install'))
+    }
+    console.log(c('dim', '  cd react && yarn test   # run the unit tests'))
+    console.log(c('dim', '  vtex link               # link the app to your workspace'))
     console.log('')
   } finally {
     prompter.close()
